@@ -422,7 +422,18 @@ async function renderDashboard() {
     </div>
     <div class="split">
       <div class="panel"><div class="panel-head"><h3>Today's attendance</h3><button class="btn btn-quiet btn-small" data-go="attendance">Open attendance</button></div><div class="panel-body"><div class="stat-row"><span>Present</span><strong>${present}</strong></div><div class="stat-bar"><span class="stat-present" style="width:${activeStudents.length ? present/activeStudents.length*100 : 0}%"></span></div><div class="stat-row"><span>Absent</span><strong>${absent}</strong></div><div class="stat-bar"><span class="stat-absent" style="width:${activeStudents.length ? absent/activeStudents.length*100 : 0}%"></span></div><div class="stat-row"><span>Leave</span><strong>${leave}</strong></div><div class="stat-row"><span>Pending</span><strong>${pending}</strong></div><p class="section-note">Attendance rate excludes leave and pending marks.</p></div></div>
-      <div class="panel"><div class="panel-head"><h3>Fee health</h3><button class="btn btn-quiet btn-small" data-go="notifications">View alerts</button></div><div class="panel-body fee-health"><div class="fee-health-number">${feeSummary.overdue}</div><div><strong>students overdue</strong><p class="section-note">${feeSummary.partial} partial · ${feeSummary.upcoming} upcoming · ${feeSummary.paid} marked paid</p></div></div><p class="section-note">Fee indicators are estimates based on current-month payment entries and each student's joining day, not a complete charge ledger.</p></div>
+      <div class="panel"><div class="panel-head"><h3>Fee health</h3><button class="btn btn-quiet btn-small" data-go="notifications">View alerts</button></div><div class="panel-body">
+  <div class="fee-health">
+    <div class="fee-health-number">${feeSummary.overdue}</div>
+    <div>
+      <strong>students overdue</strong>
+      <p class="section-note">${feeSummary.partial} partial · ${feeSummary.upcoming} upcoming · ${feeSummary.paid} marked paid</p>
+    </div>
+  </div>
+  <p class="section-note">
+    Fee indicators are estimates based on current-month payment entries and each student's joining day, not a complete charge ledger.
+  </p>
+</div></div><p class="section-note">Fee indicators are estimates based on current-month payment entries and each student's joining day, not a complete charge ledger.</p></div>
     </div>` : `
     <div class="split"><div class="panel"><div class="panel-head"><h3>Today's attendance</h3><button class="btn btn-quiet btn-small" data-go="attendance">Open attendance</button></div><div class="panel-body"><div class="stat-row"><span>Present</span><strong>${present}</strong></div><div class="stat-row"><span>Absent</span><strong>${absent}</strong></div><div class="stat-row"><span>Leave</span><strong>${leave}</strong></div><div class="stat-row"><span>Pending</span><strong>${pending}</strong></div></div></div><div class="panel"><div class="panel-head"><h3>Quick actions</h3></div><div class="panel-body list-stack"><div class="list-item"><span><strong>Student directory</strong><br><small class="muted">Find a student profile</small></span><button class="btn btn-quiet btn-small" data-go="students">Open</button></div><div class="list-item"><span><strong>Examinations</strong><br><small class="muted">Record a test result</small></span><button class="btn btn-quiet btn-small" data-go="exams">Open</button></div></div></div></div>`;
   viewRoot.innerHTML = `
