@@ -1,0 +1,119 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profilePath() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function hasActiveProfile() { return signedIn() && exists(profilePath()) && get(profilePath()).data.active == true; }
+    function role() { return get(profilePath()).data.role; }
+    function isOwner() { return hasActiveProfile() && role() == 'owner'; }
+    function isCoach() { return hasActiveProfile() && role() == 'coach'; }
+    function isReception() { return hasActiveProfile() && role() == 'reception'; }
+    function isStaff() { return isOwner() || isCoach() || isReception(); }
+    function canOperate() { return isOwner() || isReception(); }
+    function coachHasClass(key) { return isCoach() && (key in get(profilePath()).data.classAssignmentKeys); }
+    function coachHasStudentClass(key) { return isCoach() && (key in get(profilePath()).data.studentAccessKeys); }
+    function isOwnPendingProfile(uid) {
+      return signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name','email','role','active','status','createdAt'])
+        && request.resource.data.keys().hasAll(['name','email','role','active','status','createdAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.role == 'pending' && request.resource.data.active == false
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+    }
+    function actorMatches(data) {
+      return signedIn() && hasActiveProfile()
+        && data.createdByUid == request.auth.uid
+        && data.createdByEmail == get(profilePath()).data.email
+        && data.createdByName == get(profilePath()).data.name;
+    }
+    function updaterMatches(data) {
+      return signedIn() && hasActiveProfile()
+        && data.updatedByUid == request.auth.uid
+        && data.updatedByEmail == get(profilePath()).data.email
+        && data.updatedByName == get(profilePath()).data.name;
+    }
+    function auditActorMatches(data) {
+      return signedIn() && hasActiveProfile()
+        && data.actorUid == request.auth.uid
+        && data.actorEmail == get(profilePath()).data.email
+        && data.actorName == get(profilePath()).data.name;
+    }
+
+    match /users/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isOwner());
+      allow list: if isOwner();
+      allow create: if isOwner() || isOwnPendingProfile(uid);
+      allow update: if isOwner();
+      allow delete: if false;
+    }
+    match /studentFinancials/{studentId} {
+      allow read: if canOperate();
+      allow create: if canOperate() && request.resource.data.createdByUid == request.auth.uid;
+      allow update: if canOperate();
+      allow delete: if false;
+    }
+    match /students/{studentId} {
+      allow read: if isOwner() || isReception() || (isCoach() && (resource.data.classAccessKey in get(profilePath()).data.studentAccessKeys));
+      allow create: if canOperate() && actorMatches(request.resource.data)
+        && !request.resource.data.keys().hasAny(['monthlyFee','registrationFee'])
+        && request.resource.data.classAccessKey == request.resource.data.batch + '|' + request.resource.data.category;
+      allow update: if (isOwner() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['monthlyFee','registrationFee','classAccessKey']))
+        || (canOperate() && updaterMatches(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','statusReason','updatedAt','updatedByUid','updatedByName','updatedByEmail']));
+      allow delete: if false;
+    }
+    match /counters/{counterId} { allow read, create, update: if canOperate(); allow delete: if false; }
+    match /attendanceEntries/{entryId} {
+      allow read: if isOwner() || coachHasClass(resource.data.classKey);
+      allow create: if (isOwner() || coachHasClass(request.resource.data.classKey)) && actorMatches(request.resource.data);
+      // One-time owner-only metadata backfill for legacy entries; never changes a mark.
+      allow update: if isOwner() && !resource.data.keys().hasAny(['classKey'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['classKey']);
+      allow delete: if false;
+    }
+    match /examAttempts/{attemptId} {
+      allow read: if isOwner() || coachHasClass(resource.data.classKey);
+      allow create: if (isOwner() || coachHasClass(request.resource.data.classKey)) && actorMatches(request.resource.data);
+      // One-time owner-only metadata backfill for legacy entries; never changes a result.
+      allow update: if isOwner() && !resource.data.keys().hasAny(['classKey'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['classKey']);
+      allow delete: if false;
+    }
+    match /payments/{paymentId} {
+      allow read: if canOperate();
+      allow create: if canOperate() && actorMatches(request.resource.data);
+      allow update, delete: if false;
+    }
+    match /courtBookings/{bookingId} {
+      allow read: if canOperate();
+      allow create: if canOperate() && actorMatches(request.resource.data);
+      allow update, delete: if false;
+    }
+    match /courtSlots/{slotId} {
+      allow read: if canOperate();
+      allow create, update: if canOperate();
+      allow delete: if false;
+    }
+    match /courtBookingEvents/{eventId} {
+      allow read: if canOperate();
+      allow create: if canOperate() && auditActorMatches(request.resource.data);
+      allow update, delete: if false;
+    }
+    match /memberships/{membershipId} {
+      allow read: if canOperate();
+      allow create: if canOperate() && actorMatches(request.resource.data);
+      allow update: if canOperate();
+      allow delete: if false;
+    }
+    match /demoRuns/{runId} {
+      allow read, create: if isOwner();
+      allow update, delete: if false;
+    }
+    match /auditLogs/{logId} {
+      allow read: if isOwner();
+      allow create: if isStaff() && auditActorMatches(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}
