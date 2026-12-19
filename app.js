@@ -9,14 +9,14 @@ import {
   query, where, orderBy, limit, writeBatch, runTransaction, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
-// --------------------------- Firebase setup ---------------------------
+//  Firebase setup 
 const APP_NAME = "victory-academy-crm";
 const existing = getApps().find(a => a.name === APP_NAME);
 const app = existing || initializeApp(firebaseConfig, APP_NAME);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-// --------------------------- DOM and state ---------------------------
+//  DOM and state 
 const $ = (id) => document.getElementById(id);
 const loginScreen = $("loginScreen");
 const appShell = $("appShell");
@@ -113,7 +113,7 @@ function canOpenView(view) {
   return ["dashboard", "students", "notifications"].includes(view);
 }
 
-// --------------------------- Dialog helpers ---------------------------
+//  Dialog helpers 
 function openDialog(title, bodyHTML, submitLabel, onSubmit) {
   $("dialogTitle").textContent = title;
   dialogBody.innerHTML = bodyHTML;
@@ -138,7 +138,7 @@ $("dialogClose").addEventListener("click", () => dialog.close());
 $("dialogCancel").addEventListener("click", () => dialog.close());
 dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
 
-// --------------------------- Authentication ---------------------------
+//  Authentication 
 function showLoginPanel() {
   $("loginPanel").classList.remove("hidden");
   $("signupPanel").classList.add("hidden");
@@ -347,7 +347,7 @@ onAuthStateChanged(auth, async (user) => {
   }
 });
 
-// --------------------------- Navigation ---------------------------
+//  Navigation 
 document.querySelectorAll("#mainNav [data-view]").forEach(button => {
   button.addEventListener("click", () => navigate(button.dataset.view));
 });
@@ -376,7 +376,7 @@ async function navigate(view) {
   }
 }
 
-// --------------------------- Dashboard ---------------------------
+//  Dashboard 
 async function renderDashboard() {
   const today = todayISO();
   const attendancePromise = isOwner()
@@ -422,18 +422,7 @@ async function renderDashboard() {
     </div>
     <div class="split">
       <div class="panel"><div class="panel-head"><h3>Today's attendance</h3><button class="btn btn-quiet btn-small" data-go="attendance">Open attendance</button></div><div class="panel-body"><div class="stat-row"><span>Present</span><strong>${present}</strong></div><div class="stat-bar"><span class="stat-present" style="width:${activeStudents.length ? present/activeStudents.length*100 : 0}%"></span></div><div class="stat-row"><span>Absent</span><strong>${absent}</strong></div><div class="stat-bar"><span class="stat-absent" style="width:${activeStudents.length ? absent/activeStudents.length*100 : 0}%"></span></div><div class="stat-row"><span>Leave</span><strong>${leave}</strong></div><div class="stat-row"><span>Pending</span><strong>${pending}</strong></div><p class="section-note">Attendance rate excludes leave and pending marks.</p></div></div>
-      <div class="panel"><div class="panel-head"><h3>Fee health</h3><button class="btn btn-quiet btn-small" data-go="notifications">View alerts</button></div><div class="panel-body">
-  <div class="fee-health">
-    <div class="fee-health-number">${feeSummary.overdue}</div>
-    <div>
-      <strong>students overdue</strong>
-      <p class="section-note">${feeSummary.partial} partial · ${feeSummary.upcoming} upcoming · ${feeSummary.paid} marked paid</p>
-    </div>
-  </div>
-  <p class="section-note">
-    Fee indicators are estimates based on current-month payment entries and each student's joining day, not a complete charge ledger.
-  </p>
-</div></div><p class="section-note">Fee indicators are estimates based on current-month payment entries and each student's joining day, not a complete charge ledger.</p></div>
+      <div class="panel"><div class="panel-head"><h3>Fee health</h3><button class="btn btn-quiet btn-small" data-go="notifications">View alerts</button></div><div class="panel-body fee-health"><div class="fee-health-number">${feeSummary.overdue}</div><div><strong>students overdue</strong><p class="section-note">${feeSummary.partial} partial · ${feeSummary.upcoming} upcoming · ${feeSummary.paid} marked paid</p></div></div><p class="section-note">Fee indicators are estimates based on current-month payment entries and each student's joining day, not a complete charge ledger.</p></div>
     </div>` : `
     <div class="split"><div class="panel"><div class="panel-head"><h3>Today's attendance</h3><button class="btn btn-quiet btn-small" data-go="attendance">Open attendance</button></div><div class="panel-body"><div class="stat-row"><span>Present</span><strong>${present}</strong></div><div class="stat-row"><span>Absent</span><strong>${absent}</strong></div><div class="stat-row"><span>Leave</span><strong>${leave}</strong></div><div class="stat-row"><span>Pending</span><strong>${pending}</strong></div></div></div><div class="panel"><div class="panel-head"><h3>Quick actions</h3></div><div class="panel-body list-stack"><div class="list-item"><span><strong>Student directory</strong><br><small class="muted">Find a student profile</small></span><button class="btn btn-quiet btn-small" data-go="students">Open</button></div><div class="list-item"><span><strong>Examinations</strong><br><small class="muted">Record a test result</small></span><button class="btn btn-quiet btn-small" data-go="exams">Open</button></div></div></div></div>`;
   viewRoot.innerHTML = `
@@ -458,7 +447,7 @@ async function renderDashboard() {
   viewRoot.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => navigate(b.dataset.go)));
 }
 
-// --------------------------- Students ---------------------------
+//  Students 
 async function getStudents() {
   let snapDocs = [];
   if (isCoach()) {
@@ -630,7 +619,7 @@ async function changeStudentStatus(studentDocId, oldStatus) {
   } catch (error) { showError(error, "Could not update student"); }
 }
 
-// --------------------------- Attendance ---------------------------
+//  Attendance 
 async function renderAttendance() {
   viewRoot.innerHTML = `
     <div class="page-intro"><div><h3>Class attendance</h3><p>Pending students are not counted as absent. Corrections create a new history entry.</p></div><span class="pill blue">Coach access</span></div>
@@ -760,7 +749,7 @@ async function saveAttendanceClass() {
   } catch (error) { showError(error, "Could not save attendance"); }
 }
 
-// --------------------------- Money / payments ---------------------------
+//  Money / payments 
 async function renderPayments() {
   if (!canOperateMoney()) return toast("No access to financial records.", true);
   const start = monthStartISO(); const end = todayISO();
@@ -820,7 +809,7 @@ function showPaymentDialog() {
   });
 }
 
-// --------------------------- Court bookings ---------------------------
+//  Court bookings 
 const COURTS = [1,2,3,4,5,6];
 const BOOKING_HOURS = Array.from({length:17}, (_,i)=>i+5); // 05:00 through 21:00, closing at 22:00
 const timeLabel = (hour) => `${String(hour).padStart(2,"0")}:00`;
@@ -1094,7 +1083,7 @@ async function skipMembershipSlot(res, reason) {
   await loadCourtGrid();
 }
 
-// --------------------------- Shared utilities and global search ---------------------------
+//  Shared utilities and global search 
 function exportCSV(filename, rows) {
   if (!rows?.length) return toast("There are no rows to export.", true);
   const columns=[...new Set(rows.flatMap(row=>Object.keys(row)))];
@@ -1170,7 +1159,7 @@ if(globalSearchInput){
 }
 $("notificationButton")?.addEventListener("click",()=>navigate("notifications"));
 
-// --------------------------- Owner-only court occupancy ---------------------------
+//  Owner-only court occupancy 
 async function renderOccupancy() {
   if(!isOwner())return toast("Owner access required.",true);
   viewRoot.innerHTML=`<div class="page-intro"><div><h3>Court occupancy</h3><p>Read-only view of utilisation across all six courts. Booking and cancellation stay in Court bookings.</p></div><div class="toolbar"><input id="occupancyDate" type="date" value="${todayISO()}"><button id="refreshOccupancy" class="btn btn-quiet">Refresh</button><button id="exportOccupancy" class="btn btn-quiet">↓ Export CSV</button></div></div><div id="occupancyContent"><div class="loading">Loading occupancy…</div></div>`;
@@ -1184,7 +1173,7 @@ async function loadOccupancy(){
   $("occupancyContent").innerHTML=`<div class="metric-grid"><div class="metric"><div class="metric-label">OccUPIed court-hours</div><div class="metric-value">${total}</div><div class="metric-foot">Of ${COURTS.length*BOOKING_HOURS.length} available hours</div></div><div class="metric"><div class="metric-label">Available court-hours</div><div class="metric-value">${available}</div><div class="metric-foot">Across six courts</div></div><div class="metric"><div class="metric-label">Overall utilisation</div><div class="metric-value">${Math.round(total/(COURTS.length*BOOKING_HOURS.length)*100)}%</div><div class="metric-foot">Selected date · ${prettyDate(date)}</div></div><div class="metric"><div class="metric-label">Courts in use</div><div class="metric-value">${courts.filter(c=>c.booked.length).length}/6</div><div class="metric-foot">At least one booked hour</div></div></div><div class="occupancy-grid">${courts.map(c=>`<div class="panel occupancy-card"><div class="panel-head"><h3>Court ${c.court}</h3><span class="pill ${c.percent?"gold":"green"}">${c.percent}% utilised</span></div><div class="panel-body"><div class="occupancy-track"><span style="width:${c.percent}%"></span></div><div class="stat-row"><span>Reserved hours</span><strong>${c.booked.length}</strong></div><div class="stat-row"><span>Free hours</span><strong>${BOOKING_HOURS.length-c.booked.length}</strong></div><div class="occupancy-times">${c.booked.length?c.booked.map(x=>`<span class="pill ${x.res.kind==="membership"?"blue":"gold"}">${timeLabel(x.hour)} · ${esc(reservationName(x.res))}</span>`).join(""):'<span class="section-note">No reservations for this date.</span>'}</div></div></div>`).join("")}</div><p class="section-note">This screen is informational only. To create or cancel a reservation, use Court bookings.</p>`;
 }
 
-// --------------------------- Examinations ---------------------------
+//  Examinations 
 const EXAM_COUNTS={Beginner:{1:5,2:5,3:4},Intermediate:{1:4,2:7}};
 async function renderExams(){
   if(!(isOwner()||isCoach()))return toast("Coach or owner access required.",true);
@@ -1219,7 +1208,7 @@ async function renderExams(){
   $("exportExamsBtn").addEventListener("click",()=>exportCSV("examinations.csv",attempts.map(a=>({date:a.createdAt?.toDate?a.createdAt.toDate().toISOString():"",student:a.studentName,studentCode:a.studentCode,batch:a.batch,category:a.category,level:a.level,test:a.testNumber,result:a.result,retestDate:a.retestDate,recordedBy:a.createdByName}))));
 }
 
-// --------------------------- Notifications centre ---------------------------
+//  Notifications centre 
 async function renderNotifications(){
   const items=[];const students=(await getStudents()).filter(s=>s.status==="Active");
   if(canOperateMoney()){
@@ -1242,7 +1231,7 @@ async function renderNotifications(){
   viewRoot.innerHTML=`<div class="page-intro"><div><h3>Notifications</h3><p>Operational reminders based on current academy records.</p></div><span class="pill ${count?"gold":"green"}">${count} active alerts</span></div><div class="notification-list">${count?items.map(item=>`<div class="notification-card"><span class="notification-symbol ${item.type}">${NOTE_ICONS[item.type]||NOTE_ICONS.court}</span><div><strong>${esc(item.title)}</strong><p>${esc(item.detail)}</p></div><span class="pill">${esc(item.type)}</span></div>`).join(""):'<div class="panel empty-state">All clear. No current operational alerts.</div>'}</div><p class="section-note">Notifications are generated from existing CRM records when this page opens; this first version does not send push notifications, SMS or email.</p>`;
 }
 
-// --------------------------- Staff & roles ---------------------------
+//  Staff & roles 
 async function renderStaff() {
   if (!isOwner()) return toast("Owner access required.", true);
   const snap = await getDocs(collection(db,"users"));
@@ -1332,7 +1321,7 @@ function showAddStaffDialog() {
   });
 }
 
-// --------------------------- Memberships and recurring court holds ---------------------------
+//  Memberships and recurring court holds 
 function addDaysISO(iso, amount) {
   const d = new Date(`${iso}T00:00:00`); d.setDate(d.getDate()+amount);
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -1565,7 +1554,7 @@ async function cancelMembership(membershipId, givenReason, stayOnCourts){
   }catch(error){showError(error,"Could not cancel membership");}
 }
 
-// --------------------------- Owner-only demo data generator ---------------------------
+//  Owner-only demo data generator 
 async function generateDemoData(){
   if(!isOwner())return toast("Owner access required.",true);
   if(!confirm("Generate 24 fictional students, attendance history, payments, about 60 hourly bookings (customers with phone numbers) and up to 9 recurring memberships (single and group)? No real records will be changed."))return;
@@ -1654,7 +1643,7 @@ async function generateDemoData(){
   await navigate("dashboard");
 }
 
-// --------------------------- Owner activity log ---------------------------
+//  Owner activity log 
 async function renderActivity() {
   if (!isOwner()) return toast("Owner access required.", true);
   const snap = await getDocs(query(collection(db,"auditLogs"),orderBy("createdAt","desc"),limit(150)));
@@ -1663,7 +1652,7 @@ async function renderActivity() {
     <div class="panel"><div class="panel-head"><h3>Staff activity</h3></div><div class="panel-body">${logs.length ? logs.map(d=>`<div class="activity-line"><div class="activity-dot"></div><div><strong>${esc(d.action)} · ${esc(d.targetType)} <span class="muted">${esc(d.targetId)}</span></strong><small>${esc(d.actorName)} (${esc(d.actorEmail)}) · ${d.createdAt?.toDate?d.createdAt.toDate().toLocaleString("en-IN"):"Just now"}</small><small>${esc(JSON.stringify(d.details||{}))}</small></div></div>`).join("") : '<div class="empty-state">No activity recorded yet.</div>'}</div></div>`;
 }
 
-// --------------------------- Initial config validation ---------------------------
+//  Initial config validation 
 const requiredConfigKeys = ["apiKey","authDomain","projectId","appId"];
 const missingConfig = requiredConfigKeys.filter(k => !firebaseConfig[k] || String(firebaseConfig[k]).startsWith("PASTE_"));
 if (missingConfig.length) {
